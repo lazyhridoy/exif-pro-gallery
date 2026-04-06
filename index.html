@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exif Pro Gallery | Hridoy</title>
+    <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: white; display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        .gallery-container { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        
+        /* The Card Design */
+        .photo-card { position: relative; border-radius: 12px; overflow: hidden; width: 400px; cursor: crosshair; }
+        .photo-card img { width: 100%; transition: transform 0.5s ease; }
+        .photo-card:hover img { transform: scale(1.1); filter: brightness(40%); }
+
+        /* The Hidden Metadata Overlay */
+        .exif-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+        }
+        .photo-card:hover .exif-overlay { opacity: 1; }
+        .stat { font-weight: bold; font-size: 1.2rem; margin: 5px 0; letter-spacing: 1px; }
+        .label { color: #2F80ED; font-size: 0.8rem; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <h1>EXIF PRO GALLERY</h1>
+    <p>Hover over the images to see the camera settings</p>
+
+    <div class="gallery-container">
+        <div class="photo-card">
+            <img src="https://raw.githubusercontent.com/ianare/exif-samples/master/jpg/gps/DSCN0010.jpg" id="test-img">
+            <div class="exif-overlay" id="stats">
+                <div class="label">Camera Model</div>
+                <div class="stat" id="make">Loading...</div>
+                <div class="label">Aperture</div>
+                <div class="stat" id="fstop">--</div>
+                <div class="label">Shutter Speed</div>
+                <div class="stat" id="shutter">--</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            var img = document.getElementById("test-img");
+            
+            // The magic: EXIF.getData pulls the hidden info
+            EXIF.getData(img, function() {
+                var make = EXIF.getTag(this, "Make") || "Unknown";
+                var model = EXIF.getTag(this, "Model") || "Camera";
+                var fstop = EXIF.getTag(this, "FNumber") || "N/A";
+                var speed = EXIF.getTag(this, "ExposureTime");
+
+                // Update the UI
+                document.getElementById("make").innerHTML = make + " " + model;
+                document.getElementById("fstop").innerHTML = "f/" + fstop;
+                document.getElementById("shutter").innerHTML = "1/" + (1/speed) + "s";
+            });
+        };
+    </script>
+</body>
+</html>
